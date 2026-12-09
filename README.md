@@ -73,9 +73,9 @@ Restart any already-open `agy` terminals so they pick up the plugin (new `agy` a
 
 > **Upstream `cc-connect` PRs**: Related remote-control fixes and improvements for `agy` × Slack are tracked in:
 > - [chenhg5/cc-connect#2553](https://github.com/chenhg5/cc-connect/pull/2553) — per-session `/model`, `/reasoning`, and `work_dir` isolation for `agent/acp` and `agent/antigravity`
-> - [chenhg5/cc-connect#2558](https://github.com/chenhg5/cc-connect/pull/2558) — async Slack Socket Mode dispatch + 10-minute dedup TTL (fixes ~65s duplicate replies on `/list` and `/switch`)
+> - [chenhg5/cc-connect#2558](https://github.com/chenhg5/cc-connect/pull/2558) — bounded conversation-sharded Slack Socket Mode dispatch (FIFO per conversation, clean in-flight shutdown, immediate ACK) + 10-minute dedup TTL (fixes ~65s duplicate replies on `/list` and `/switch`)
 > - [chenhg5/cc-connect#2560](https://github.com/chenhg5/cc-connect/pull/2560) — Slack `mrkdwn` readability (Markdown tables → bullets, clean `file://` inline-code links, heading/list/HR polish, CJK `*bold*` spacing, and >10 placeholder bug fixes)
-> - [chenhg5/cc-connect#2561](https://github.com/chenhg5/cc-connect/pull/2561) — prevent duplicate Slack streaming-card messages (compact hidden-step rotation + chunked in-place oversize continuation) and local-timezone `/list` timestamps
+> - [chenhg5/cc-connect#2561](https://github.com/chenhg5/cc-connect/pull/2561) — prevent duplicate Slack streaming-card messages (compact hidden-step rotation + UTF-8 byte-bounded code-fence-aware oversize continuation) and local-timezone `/list` timestamps
 
 ---
 

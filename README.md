@@ -71,7 +71,9 @@ Restart any already-open `agy` terminals so they pick up the plugin (new `agy` a
    cc-connect daemon start
    ```
 
-> **Tip**: Related upstream `cc-connect` improvements for per-session `/model`, `/reasoning`, and `work_dir` isolation in `agy` / ACP are tracked in [chenhg5/cc-connect#2553](https://github.com/chenhg5/cc-connect/pull/2553).
+> **Upstream `cc-connect` PRs**: Related remote-control fixes and improvements for `agy` × Slack are tracked in:
+> - [chenhg5/cc-connect#2553](https://github.com/chenhg5/cc-connect/pull/2553) — per-session `/model`, `/reasoning`, and `work_dir` isolation for `agent/acp` and `agent/antigravity`
+> - [chenhg5/cc-connect#2558](https://github.com/chenhg5/cc-connect/pull/2558) — async Slack Socket Mode dispatch + 10-minute dedup TTL (fixes ~65s duplicate replies on `/list` and `/switch`)
 
 ---
 

@@ -1,0 +1,47 @@
+# Example cc-connect config for remote-controlling Google Antigravity CLI (`agy`)
+# from Slack using thread-per-session UX (both channels and DMs).
+#
+# Copy to ~/.cc-connect/config.toml and replace the placeholder tokens & paths.
+
+language = "en"
+shell = "/bin/zsh"
+data_dir = "~/.cc-connect"
+idle_timeout_mins = 0
+
+[log]
+level = "info"
+
+# Compact mode: show milestone progress and final answers without spamming every tool call.
+[display]
+mode = "compact"
+thinking_messages = false
+tool_messages = false
+
+[instant_reply]
+enabled = true
+content = "⏳ Received, working on it..."
+
+[[projects]]
+name = "agy-slack"
+admin_from = "U0123456789" # Replace with your Slack Member ID
+
+[projects.agent]
+# Use "antigravity" (native adapter in cc-connect main) or "acp" (generic ACP adapter).
+type = "antigravity"
+
+[projects.agent.options]
+work_dir = "/path/to/your/workspace"
+cmd = "agy"
+mode = "yolo" # Or remove for interactive permission prompts
+model = "gemini-4-neon"
+reasoning_effort = "xhigh"
+
+[[projects.platforms]]
+type = "slack"
+
+[projects.platforms.options]
+bot_token = "xoxb-YOUR-SLACK-BOT-TOKEN"
+app_token = "xapp-YOUR-SLACK-APP-LEVEL-TOKEN"
+allow_from = "U0123456789" # Restrict bot access to your Slack Member ID
+session_scope = "thread"   # One isolated session per Slack thread
+dm_threads = true          # Thread top-level DMs just like channel mentions

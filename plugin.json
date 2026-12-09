@@ -1,0 +1,15 @@
+{
+  "name": "agy-slack-kit",
+  "version": "0.1.0",
+  "description": "Antigravity (agy) x Slack remote-control kit: split-brain session guardrail hook plugin plus drop-in Slack App manifest and cc-connect thread-per-session config templates.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "chen-dylan-liang",
+    "url": "https://github.com/chen-dylan-liang"
+  },
+  "homepage": "https://github.com/chen-dylan-liang/agy-slack-kit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chen-dylan-liang/agy-slack-kit"
+  }
+}

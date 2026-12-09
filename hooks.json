@@ -1,0 +1,18 @@
+{
+  "agy-slack-kit": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/session_guard.py",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/session_guard.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

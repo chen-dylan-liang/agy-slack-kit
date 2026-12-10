@@ -78,6 +78,7 @@ Restart any already-open `agy` terminals so they pick up the plugin (new `agy` a
 > - [chenhg5/cc-connect#2561](https://github.com/chenhg5/cc-connect/pull/2561) — prevent duplicate Slack streaming-card messages (compact hidden-step rotation + UTF-8 byte-bounded code-fence-aware oversize continuation) and local-timezone `/list` timestamps
 > - [chenhg5/cc-connect#2564](https://github.com/chenhg5/cc-connect/pull/2564) — debounce synthetic `EventResult` for out-of-turn ACP streaming replies (coalesces scheduled background cron bursts into one clean message)
 > - [chenhg5/cc-connect#2572](https://github.com/chenhg5/cc-connect/pull/2572) — configurable Slack `reconnect_max_backoff` (default `30m`) to cap `slack-go`'s unbounded exponential reconnect backoff after network outages
+> - [chenhg5/cc-connect#2575](https://github.com/chenhg5/cc-connect/pull/2575) — add trailing flush timer to Slack streaming card updates so throttled mid-turn text bursts are never stranded during quiet waits
 
 ---
 

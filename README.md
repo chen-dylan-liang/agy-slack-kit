@@ -14,7 +14,7 @@
 Built on top of [`chenhg5/cc-connect`](https://github.com/chenhg5/cc-connect) (an awesome open-source bridge that connects coding agents to chat apps), `agy-slack-kit` closes the last-mile UX gaps that show up when you actually live in **Slack × Antigravity CLI (`agy`)** every day:
 
 - **One lightweight Antigravity Plugin** (`PreInvocation` + `Stop` hook, Python stdlib only) that prevents stale CLI terminals and Slack sessions from silently overwriting shared conversation history.
-- **Drop-in Slack + `cc-connect` templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) paired with **8 upstream PRs** to `chenhg5/cc-connect` that make Slack behave like a real instant messenger rather than a cramped terminal mirror.
+- **Drop-in Slack + `cc-connect` templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) paired with **9 upstream PRs** to `chenhg5/cc-connect` that make Slack behave like a real instant messenger rather than a cramped terminal mirror.
 
 > **Note on visuals:** The images below are *illustrative diagrams* (stylized mockups faithfully depicting the real Slack workflow without exposing private workspace messages).
 
@@ -114,6 +114,7 @@ Every single one of these fixes has been contributed back upstream to `chenhg5/c
 | [chenhg5/cc-connect#2572](https://github.com/chenhg5/cc-connect/pull/2572) | Configurable Slack `reconnect_max_backoff` (default `30m`) to cap unbounded `slack-go` reconnect backoff |
 | [chenhg5/cc-connect#2575](https://github.com/chenhg5/cc-connect/pull/2575) | Trailing flush timer for default streaming cards so throttled mid-turn updates are never stranded during quiet waits |
 | [chenhg5/cc-connect#2576](https://github.com/chenhg5/cc-connect/pull/2576) | Opt-in `streaming_card_debounce` (e.g. `"1.2s"`) for whole-paragraph Slack delivery without typewriter flicker |
+| [chenhg5/cc-connect#2577](https://github.com/chenhg5/cc-connect/pull/2577) | Opt-in `pin_session_index` maintaining a pinned per-channel active thread session dashboard (backfills `/switch` roots, IDs, models, reasoning effort, and permalinks) |
 
 ### How the Session Guardrail Plugin Works
 

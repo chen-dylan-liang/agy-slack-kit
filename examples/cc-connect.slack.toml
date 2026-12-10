@@ -47,3 +47,4 @@ session_scope = "thread"   # One isolated session per Slack thread
 dm_threads = true          # Thread top-level DMs just like channel mentions
 reconnect_max_backoff = "30m" # Cap Socket Mode reconnect backoff after network outages (default 30m)
 streaming_card_debounce = "1.2s" # Emit complete paragraphs on pause/finalize instead of half-sentence typewriter updates
+pin_session_index = true # Maintain a pinned per-channel active thread session dashboard (requires pins:write)

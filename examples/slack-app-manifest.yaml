@@ -23,6 +23,8 @@ oauth_config:
       - im:history
       - im:read
       - im:write
+      - pins:read
+      - pins:write
       - reactions:write
       - users:read
 

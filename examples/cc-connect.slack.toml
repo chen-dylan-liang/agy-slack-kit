@@ -45,3 +45,4 @@ app_token = "xapp-YOUR-SLACK-APP-LEVEL-TOKEN"
 allow_from = "U0123456789" # Restrict bot access to your Slack Member ID
 session_scope = "thread"   # One isolated session per Slack thread
 dm_threads = true          # Thread top-level DMs just like channel mentions
+reconnect_max_backoff = "30m" # Cap Socket Mode reconnect backoff after network outages (default 30m)

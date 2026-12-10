@@ -39,13 +39,16 @@ A big reason reading AI replies feels tiring is formatting. Raw Markdown tables 
 ![Illustrative diagram: typical raw AI Markdown output vs. Slack-native readable formatting](assets/demo-slack-native-formatting.png)
 *Illustrative diagram: comparing raw Markdown output against Slack-native bullets, clean code chips, and whole-paragraph delivery.*
 
-### 4. Multiple parallel sessions · Channels ≡ Apps DM
-Spin up as many long-running tasks in parallel as you want — each Slack thread maps **1-to-1** to its own isolated Antigravity session with its own `/model`, `/reasoning`, and locked `/dir`. Check in as unread thread counts tick up (`253 replies • Unread`, `195 replies`, `118 replies`) just like collaborating across a team.
+### 4. Auto-pinned Session Index · Parallel Threads · Channels ≡ Apps DM
+Spin up as many long-running tasks in parallel as you want — each Slack thread maps **1-to-1** to its own isolated Antigravity session with its own `/model`, `/reasoning`, and locked `/dir`.
 
-Prefer chatting directly with `agy` under **Apps → `agy`** instead of a channel? It uses the exact same threaded `1:1` UX — minus having to type `@agy`.
+Because Slack never lets you edit a user's `/switch 14` root message to show which session it belongs to, `agy` maintains **one auto-pinned `📌 Active Sessions` index card** per channel (and DM) and updates it in place whenever you `/switch`, `/name`, `/model`, `/reasoning`, or restart `cc-connect`:
+- Displays each thread's clickable `/switch` trigger link, session title, short session ID, active model + reasoning effort, and working directory.
+- Slack automatically unfurls the permalinks right below the card into **1-click thread-jump previews**, so you can hop between parallel sessions without scrolling.
+- Prefer chatting directly with `agy` under **Apps → `agy`** instead of a channel? It uses the exact same threaded `1:1` UX and pinned index — minus having to type `@agy`.
 
-![Illustrative diagram: multiple parallel sessions running in a channel alongside isomorphic Apps direct chat](assets/demo-parallel-threads.png)
-*Illustrative diagram: multiple parallel sessions running concurrently in one channel alongside the identical `Apps → agy` direct-chat experience.*
+![Illustrative diagram: auto-pinned Active Sessions dashboard with 1-click thread jump cards alongside isomorphic Apps direct chat](assets/demo-parallel-threads.png)
+*Illustrative diagram: `agy` auto-pins and updates one live `📌 Active Sessions` card per channel (with Slack's unfurled 1-click thread jump cards), paired with the identical `Apps → agy` direct-chat experience.*
 
 ### 5. Auto-synced in Slack · Guardrailed in CLI
 Jump freely between Slack (mobile or desktop) and local terminal `agy`:

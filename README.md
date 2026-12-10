@@ -1,18 +1,123 @@
-# agy-slack-kit
+<p align="center">
+  <img src="assets/logo.svg" width="76" height="76" alt="agy-slack-kit logo" />
+</p>
 
-**Remote-control Google Antigravity CLI (`agy`) cleanly from Slack — with thread-per-session UX and split-brain context protection.**
+<h1 align="center">agy-slack-kit</h1>
 
-`agy-slack-kit` combines two lightweight pieces:
-1. **A native Antigravity Plugin (`PreInvocation` + `Stop` hook)** that stops stale terminals, Slack ACP bridges, or concurrent `agy` windows from silently overwriting your shared conversation SQLite trajectory.
-2. **Drop-in Slack + [`cc-connect`](https://github.com/chenhg5/cc-connect) templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) for a clean thread-per-session Slack workflow in both channels and DMs.
-
-Zero runtime dependencies (Python 3.9+ stdlib only). Fails open on unexpected I/O errors so it never bricks your session.
+<p align="center">
+  <strong>Never've been so smooth using <code>agy</code>.</strong><br/>
+  Make Google Antigravity CLI feel genuinely <em>Slack-native</em> — like messaging a sharp teammate instead of babysitting terminal tabs.
+</p>
 
 ---
 
-## Why You Need a Guardrail When Mixing Local `agy` + Slack
+Built on top of [`chenhg5/cc-connect`](https://github.com/chenhg5/cc-connect) (an awesome open-source bridge that connects coding agents to chat apps), `agy-slack-kit` closes the last-mile UX gaps that show up when you actually live in **Slack × Antigravity CLI (`agy`)** every day:
 
-Every local `agy` terminal and every `agy acp` subprocess embeds its own language server, caches the active trajectory in memory, and writes steps to the same SQLite database (`~/.gemini/antigravity-cli/conversations/<conversationId>.db`):
+- **One lightweight Antigravity Plugin** (`PreInvocation` + `Stop` hook, Python stdlib only) that prevents stale CLI terminals and Slack sessions from silently overwriting shared conversation history.
+- **Drop-in Slack + `cc-connect` templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) paired with **8 upstream PRs** to `chenhg5/cc-connect` that make Slack behave like a real instant messenger rather than a cramped terminal mirror.
+
+> **Note on visuals:** The images below are *illustrative diagrams* (stylized mockups faithfully depicting the real Slack workflow without exposing private workspace messages).
+
+---
+
+## Key Features (User-First)
+
+### 1. Forgot `@agy`? Just edit.
+Sent a prompt in a channel and forgot to mention `@agy`? Don't retype or repost — just hit **Edit** on your Slack message, add `@agy`, and `agy` wakes up immediately with a `👀` reaction and opens the thread.
+
+### 2. Live emoji status + progress narration → clean `✅`
+Long-running tasks shouldn't leave you guessing whether the agent is alive or frozen. While `agy` works, your original message quietly cycles through live working emojis (`👀` → `🕐` → `⏳` → `⚙️` → `🔥` → `🚀` → `✨`) while `agy` posts concise `@User:` milestone updates inside the thread (with noisy raw tool logs hidden). Once the entire task finishes, every working emoji clears away cleanly and leaves a single **`✅`**.
+
+![Illustrative diagram: live emoji progression synced with @User thread summaries](assets/demo-live-progress.png)
+*Illustrative diagram: live working emojis on the left stay synced with concise `@User:` progress updates in the thread, then clear cleanly to `✅` on completion.*
+
+### 3. Reads like a real teammate — Slack-native formatting
+A big reason reading AI replies feels tiring is formatting. Raw Markdown tables (`|---|---|`), ugly `<file:///...>` links, broken bold markers around punctuation, and stuttering half-sentence typewriter notifications all hurt readability in Slack.
+
+`agy-slack-kit` converts tables into clean Slack bullets, renders file paths as neat inline code chips, keeps notifications quiet during tool calls, and supports whole-paragraph debounced delivery (`streaming_card_debounce = "1.2s"`) — so replies land cleanly like a teammate hitting Enter after finishing a thought.
+
+![Illustrative diagram: typical raw AI Markdown output vs. Slack-native readable formatting](assets/demo-slack-native-formatting.png)
+*Illustrative diagram: comparing raw Markdown output against Slack-native bullets, clean code chips, and whole-paragraph delivery.*
+
+### 4. Multiple parallel sessions · Channels ≡ Apps DM
+Spin up as many long-running tasks in parallel as you want — each Slack thread maps **1-to-1** to its own isolated Antigravity session with its own `/model`, `/reasoning`, and locked `/dir`. Check in as unread thread counts tick up (`253 replies • Unread`, `195 replies`, `118 replies`) just like collaborating across a team.
+
+Prefer chatting directly with `agy` under **Apps → `agy`** instead of a channel? It uses the exact same threaded `1:1` UX — minus having to type `@agy`.
+
+![Illustrative diagram: multiple parallel sessions running in a channel alongside isomorphic Apps direct chat](assets/demo-parallel-threads.png)
+*Illustrative diagram: multiple parallel sessions running concurrently in one channel alongside the identical `Apps → agy` direct-chat experience.*
+
+### 5. Auto-synced in Slack · Guardrailed in CLI
+Jump freely between Slack (mobile or desktop) and local terminal `agy`:
+- **In Slack**: `cc-connect` automatically detects when a session was modified externally on disk and reloads the latest context seamlessly — no manual `/resume`.
+- **In local CLI**: if you accidentally type into an older terminal window after chatting in Slack, the `agy-slack-kit` plugin intercepts the turn *before* calling the model and prompts you to `/resume`, so stale local memory never overwrites your history.
+
+![Illustrative diagram: local CLI history guardrail paired with automatic Slack context sync](assets/demo-sync-guardrail.png)
+*Illustrative diagram: stale local CLI windows are safely fenced while Slack threads auto-reload shared context from disk.*
+
+---
+
+## Quick Start
+
+### 1. Install the Antigravity Guardrail Plugin
+
+Clone directly into your global Antigravity plugins directory:
+
+```bash
+git clone https://github.com/chen-dylan-liang/agy-slack-kit.git ~/.gemini/config/plugins/agy-slack-kit
+```
+
+Validate discovery (zero external dependencies — Python 3.9+ stdlib only):
+
+```bash
+agy plugin validate ~/.gemini/config/plugins/agy-slack-kit --strict
+agy plugin list
+```
+
+Restart any already-open `agy` terminals so they pick up the plugin (new `agy` and `agy acp` processes load it automatically).
+
+### 2. Connect Slack via `cc-connect`
+
+1. Create a Slack App at [api.slack.com/apps](https://api.slack.com/apps) using **From a manifest** and paste [`examples/slack-app-manifest.yaml`](examples/slack-app-manifest.yaml).
+2. Generate an **App-Level Token** (`xapp-...`, scope `connections:write`) and install the app to get your **Bot User OAuth Token** (`xoxb-...`).
+3. Copy [`examples/cc-connect.slack.toml`](examples/cc-connect.slack.toml) to `~/.cc-connect/config.toml`, fill in your tokens, workspace path, and Slack Member ID (`allow_from` ensures nobody else in your workspace can use your bot), then run:
+
+```bash
+cc-connect daemon install
+cc-connect daemon start
+```
+
+> **macOS tip:** If you run `cc-connect` via `launchd` and ask `agy` to read files in `~/Desktop` or `~/Downloads`, grant **Full Disk Access** to your `cc-connect` binary (in the file picker, press `Cmd + Shift + G` to jump directly to the binary path).
+
+---
+
+## Technical Deep-Dive
+
+### Why "Streaming Cards" Break Down on Instant Messengers (IM vs. AI Cards)
+
+[`cc-connect`](https://github.com/chenhg5/cc-connect) was originally designed around platforms with native streaming AI Card APIs (such as DingTalk AI Cards and Lark/Feishu CardKit). When adapted to an Instant Messenger like Slack via standard `chat.postMessage` + `chat.update`, several platform-level mismatches emerge:
+
+1. **One-shot push notifications**: Slack freezes mobile and desktop alert previews at the moment `chat.postMessage` is called. Later `chat.update` edits never refresh the notification banner, so immediate token-by-token posting turns push alerts into 3–5 token fragments.
+2. **Coarse `chat.update` rate limits (~3s) vs. 30ms web SSE**: Unlike web chat UIs that stream smoothly at 30ms per frame, Slack Tier-3 rate limits require throttling edits to ~3s. In addition, the original throttle dropped updates inside the 3s window without a trailing timer—leaving mid-turn progress updates stranded in memory whenever the agent paused to wait on a background task or subagent.
+3. **Slack `mrkdwn` ≠ GitHub Flavored Markdown**: Slack does not render Markdown pipe tables, wraps `<file://...>` links awkwardly, mishandles `*bold*` adjacent to CJK/full-width punctuation, and enforces UTF-8 byte limits (~4000 bytes) rather than rune counts on `chat.update`.
+4. **Socket Mode & reconnect reliability**: Blocking Socket Mode event loops caused ~65s duplicate Slack deliveries on slow commands; `slack-go`'s exponential backoff lacked a max-clamp after long network outages; and out-of-turn ACP bursts emitted per-token `@` notifications.
+
+Every single one of these fixes has been contributed back upstream to `chenhg5/cc-connect`:
+
+| Upstream PR | Scope |
+| --- | --- |
+| [chenhg5/cc-connect#2553](https://github.com/chenhg5/cc-connect/pull/2553) | Per-session `/model`, `/reasoning`, and `work_dir` isolation for `agent/acp` & `agent/antigravity` |
+| [chenhg5/cc-connect#2558](https://github.com/chenhg5/cc-connect/pull/2558) | Bounded conversation-sharded Slack Socket Mode dispatch (FIFO per conversation, clean drain on stop) + 10m dedup TTL |
+| [chenhg5/cc-connect#2560](https://github.com/chenhg5/cc-connect/pull/2560) | Slack `mrkdwn` readability: Markdown tables → bullets, clean `file://` chips, heading/list polish, CJK `*bold*` spacing |
+| [chenhg5/cc-connect#2561](https://github.com/chenhg5/cc-connect/pull/2561) | Prevent duplicate streaming-card replies (compact rotation + UTF-8 byte-bounded code-fence chunking) & local-timezone `/list` |
+| [chenhg5/cc-connect#2564](https://github.com/chenhg5/cc-connect/pull/2564) | Debounce synthetic `EventResult` for out-of-turn ACP streaming bursts (clean scheduled/background reports) |
+| [chenhg5/cc-connect#2572](https://github.com/chenhg5/cc-connect/pull/2572) | Configurable Slack `reconnect_max_backoff` (default `30m`) to cap unbounded `slack-go` reconnect backoff |
+| [chenhg5/cc-connect#2575](https://github.com/chenhg5/cc-connect/pull/2575) | Trailing flush timer for default streaming cards so throttled mid-turn updates are never stranded during quiet waits |
+| [chenhg5/cc-connect#2576](https://github.com/chenhg5/cc-connect/pull/2576) | Opt-in `streaming_card_debounce` (e.g. `"1.2s"`) for whole-paragraph Slack delivery without typewriter flicker |
+
+### How the Session Guardrail Plugin Works
+
+Every local `agy` terminal and every `agy acp` subprocess embeds its own language server, caches the active trajectory in memory, and writes steps to the same flat SQLite table (`~/.gemini/antigravity-cli/conversations/<conversationId>.db`):
 
 ```sql
 CREATE TABLE steps (
@@ -23,7 +128,7 @@ CREATE TABLE steps (
 );
 ```
 
-Because `steps` is a flat `idx`-indexed table (not a branching DAG), sending a prompt from an already-open terminal after you chatted in Slack (or another terminal) writes back to old `idx` slots and overwrites or splices your history:
+Because `steps` is a flat `idx`-indexed table (not a branching DAG), prompting an already-open terminal after chatting in Slack writes back to stale `idx` slots and overwrites or splices your conversation:
 
 ```text
 Local Terminal A (alive, memory 0..99)      Slack / cc-connect (agy acp)
@@ -40,68 +145,13 @@ Local Terminal A (alive, memory 0..99)      Slack / cc-connect (agy acp)
   => Prompts you to run `/resume` or restart `agy`
 ```
 
----
+The plugin stores a tiny per-conversation lease file at `<app_data_dir>/cache/agy_slack_kit/<conversationId>.json` (`owner`, `high_water_steps`, `in_flight` verified via OS PID liveness). It fails open on unexpected I/O errors so it never bricks a session.
 
-## Quick Start
-
-### 1. Install the Antigravity Guardrail Plugin
-
-Clone directly into your global Antigravity plugins directory:
-
-```bash
-git clone https://github.com/chen-dylan-liang/agy-slack-kit.git ~/.gemini/config/plugins/agy-slack-kit
-```
-
-Validate and check discovery:
-
-```bash
-agy plugin validate ~/.gemini/config/plugins/agy-slack-kit --strict
-agy plugin list
-```
-
-Restart any already-open `agy` terminals so they pick up the plugin (new `agy` and `agy acp` processes load it automatically).
-
-### 2. Set Up Slack Remote Control (`cc-connect`)
-
-1. Create a Slack App at [api.slack.com/apps](https://api.slack.com/apps) using **From a manifest** and paste [`examples/slack-app-manifest.yaml`](examples/slack-app-manifest.yaml).
-2. Generate an **App-Level Token** (`xapp-...`, scope `connections:write`) and install the app to get your **Bot User OAuth Token** (`xoxb-...`).
-3. Copy [`examples/cc-connect.slack.toml`](examples/cc-connect.slack.toml) to `~/.cc-connect/config.toml`, fill in your tokens, workspace path, and Slack Member ID, then run:
-   ```bash
-   cc-connect daemon install
-   cc-connect daemon start
-   ```
-
-> **Upstream `cc-connect` PRs**: Related remote-control fixes and improvements for `agy` × Slack are tracked in:
-> - [chenhg5/cc-connect#2553](https://github.com/chenhg5/cc-connect/pull/2553) — per-session `/model`, `/reasoning`, and `work_dir` isolation for `agent/acp` and `agent/antigravity`
-> - [chenhg5/cc-connect#2558](https://github.com/chenhg5/cc-connect/pull/2558) — bounded conversation-sharded Slack Socket Mode dispatch (FIFO per conversation, clean in-flight shutdown, immediate ACK) + 10-minute dedup TTL (fixes ~65s duplicate replies on `/list` and `/switch`)
-> - [chenhg5/cc-connect#2560](https://github.com/chenhg5/cc-connect/pull/2560) — Slack `mrkdwn` readability (Markdown tables → bullets, clean `file://` inline-code links, heading/list/HR polish, CJK `*bold*` spacing, and >10 placeholder bug fixes)
-> - [chenhg5/cc-connect#2561](https://github.com/chenhg5/cc-connect/pull/2561) — prevent duplicate Slack streaming-card messages (compact hidden-step rotation + UTF-8 byte-bounded code-fence-aware oversize continuation) and local-timezone `/list` timestamps
-> - [chenhg5/cc-connect#2564](https://github.com/chenhg5/cc-connect/pull/2564) — debounce synthetic `EventResult` for out-of-turn ACP streaming replies (coalesces scheduled background cron bursts into one clean message)
-> - [chenhg5/cc-connect#2572](https://github.com/chenhg5/cc-connect/pull/2572) — configurable Slack `reconnect_max_backoff` (default `30m`) to cap `slack-go`'s unbounded exponential reconnect backoff after network outages
-> - [chenhg5/cc-connect#2575](https://github.com/chenhg5/cc-connect/pull/2575) — add trailing flush timer to Slack streaming card updates so throttled mid-turn text bursts are never stranded during quiet waits
-> - [chenhg5/cc-connect#2576](https://github.com/chenhg5/cc-connect/pull/2576) — opt-in Slack `streaming_card_debounce` (e.g. `"1.2s"`) for whole-paragraph delivery without half-sentence push notifications or typewriter flicker
-
----
-
-## How the Session Guardrail Works
-
-The plugin stores a tiny per-conversation lease file at `<app_data_dir>/cache/agy_slack_kit/<conversationId>.json`:
-
-- `owner`: unique ancestor `agy` process identity (`<pid>:<process_start_time>`)
-- `high_water_steps`: highest step count observed across disk & memory
-- `in_flight`: whether the current owner is actively running a turn (checked via OS `kill(pid, 0)` liveness so crashed processes never leave stale locks)
-
-On every `PreInvocation`:
-1. **Concurrent turn guard**: if another live process has `in_flight = true`, block immediately before calling the model.
-2. **Stale memory guard**: if another process last wrote this session and this window's `initialNumSteps <= high_water_steps`, block immediately and instruct you to `/resume` (or exit and restart `agy`).
-3. **Clean handover**: after `/resume` or starting a fresh `agy --resume` / `agy acp` process, it loads all `high_water_steps` plus the new prompt (`initialNumSteps > high_water_steps`) and seamlessly takes ownership.
-4. **Source-agnostic**: works identically whether the other writer is Slack (`agy acp`), a second local terminal, or another Antigravity surface sharing `<app_data_dir>`.
-
-### Environment Controls
+#### Environment Controls
 
 | Variable | Description |
 | --- | --- |
-| `AGY_SLACK_KIT_LANG=zh` / `en` | Override block message language (defaults to `LC_ALL`/`LANG`, English otherwise). |
+| `AGY_SLACK_KIT_LANG=zh` / `en` | Override guardrail message language (auto-detected from `LC_ALL`/`LANG` by default). |
 | `AGY_SLACK_KIT_DISABLED=1` | Emergency bypass switch (no-op passthrough). |
 
 ---
@@ -113,6 +163,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 ---
+
+## Credits
+
+Built on top of and huge credit to [**`chenhg5/cc-connect`**](https://github.com/chenhg5/cc-connect). Feedback, issues, and tryouts are very welcome!
 
 ## License
 

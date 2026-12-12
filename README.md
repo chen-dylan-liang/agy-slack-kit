@@ -14,7 +14,7 @@
 Built on top of [`chenhg5/cc-connect`](https://github.com/chenhg5/cc-connect) (an awesome open-source bridge that connects coding agents to chat apps), `agy-slack-kit` closes the last-mile UX gaps that show up when you actually live in **Slack × Antigravity CLI (`agy`)** every day:
 
 - **One lightweight Antigravity Plugin** (`PreInvocation` + `Stop` hook, Python stdlib only) that prevents stale CLI terminals and Slack sessions from silently overwriting shared conversation history.
-- **Drop-in Slack + `cc-connect` templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) paired with **10 upstream PRs** to `chenhg5/cc-connect` that make Slack behave like a real instant messenger rather than a cramped terminal mirror.
+- **Drop-in Slack + `cc-connect` templates** ([Slack App Manifest](examples/slack-app-manifest.yaml) + [config.toml](examples/cc-connect.slack.toml)) paired with **11 upstream PRs** to `chenhg5/cc-connect` that make Slack behave like a real instant messenger rather than a cramped terminal mirror.
 
 > **Note on visuals:** The images below are *illustrative diagrams* (stylized mockups faithfully depicting the real Slack workflow without exposing private workspace messages).
 
@@ -34,7 +34,7 @@ Long-running tasks shouldn't leave you guessing whether the agent is alive or fr
 ### 3. Reads like a real teammate — Slack-native formatting
 A big reason reading AI replies feels tiring is formatting. Raw Markdown tables (`|---|---|`), ugly `<file:///...>` links, broken bold markers around punctuation, and stuttering half-sentence typewriter notifications all hurt readability in Slack.
 
-`agy-slack-kit` converts tables into clean Slack bullets, renders file paths as neat inline code chips, keeps notifications quiet during tool calls, and supports whole-paragraph debounced delivery (`streaming_card_debounce = "1.2s"`) — so replies land cleanly like a teammate hitting Enter after finishing a thought.
+`agy-slack-kit` converts tables into clean Slack bullets, renders file paths as neat inline code chips, converts inline LaTeX (`$...$`) into crisp Unicode math, renders display equations (`$$...$$`, `\begin{align}`) into a single dark-mode Retina PNG equation sheet via local `latex` + `dvipng`, keeps notifications quiet during tool calls, and supports whole-paragraph debounced delivery (`streaming_card_debounce = "1.2s"`) — so replies land cleanly like a teammate hitting Enter after finishing a thought.
 
 ![Illustrative diagram: typical raw AI Markdown output vs. Slack-native readable formatting](assets/demo-slack-native-formatting.png)
 *Illustrative diagram: comparing raw Markdown output against Slack-native bullets, clean code chips, and whole-paragraph delivery.*
@@ -119,6 +119,7 @@ Every single one of these fixes has been contributed back upstream to `chenhg5/c
 | [chenhg5/cc-connect#2576](https://github.com/chenhg5/cc-connect/pull/2576) | Opt-in `streaming_card_debounce` (e.g. `"1.2s"`) for whole-paragraph Slack delivery without typewriter flicker |
 | [chenhg5/cc-connect#2577](https://github.com/chenhg5/cc-connect/pull/2577) | Opt-in `pin_session_index` maintaining a pinned per-channel active thread session dashboard with live in-place attachment jump cards (backfills `/switch` roots, IDs, models, reasoning effort, and permalinks) |
 | [chenhg5/cc-connect#2591](https://github.com/chenhg5/cc-connect/pull/2591) | Steer follow-up prompts concurrently into Antigravity ACP sessions waiting on long-running `schedule` timers or background tasks without blocking or cancelling the timer |
+| [chenhg5/cc-connect#2635](https://github.com/chenhg5/cc-connect/pull/2635) | Two-tier Slack LaTeX math rendering: inline `$...$` → Unicode math + opt-in `render_latex_images` compiling display `$$...$$` blocks into dark-mode Retina PNG equation sheets |
 
 ### How the Session Guardrail Plugin Works
 

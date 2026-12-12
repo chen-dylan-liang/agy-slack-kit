@@ -48,3 +48,4 @@ dm_threads = true          # Thread top-level DMs just like channel mentions
 reconnect_max_backoff = "2m" # Cap Socket Mode reconnect backoff after network outages (upstream default 30m)
 streaming_card_debounce = "1.2s" # Emit complete paragraphs on pause/finalize instead of half-sentence typewriter updates
 pin_session_index = true # Maintain a pinned per-channel active thread session dashboard (requires pins:write)
+render_latex_images = true # Render display LaTeX blocks ($$...$$) into dark-mode PNG equation sheets via local latex+dvipng (requires files:write)
